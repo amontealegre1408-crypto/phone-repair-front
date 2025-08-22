@@ -1,0 +1,172 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white shadow-lg rounded-lg p-8 w-full">
+    <div class="w-full">
+      <h1 class="text-xl font-semibold">
+        {{ isEditMode() ? 'Editar Usuario' : 'Agregar Usuario' }}
+      </h1>
+      <small class="text-gray-400">
+        {{ isEditMode()
+        ? 'Modifique los datos del usuario'
+        : 'Complete los datos del nuevo usuario' }}
+      </small>
+
+      <form [formGroup]="userForm" (ngSubmit)="onSubmit()" class="mt-4">
+        <!-- Email -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Email *</label>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="Ingrese el email"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('email')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('email', 'required')) { El email es requerido }
+              @if (hasFieldError('email', 'email')) { Email inválido }
+            </div>
+          }
+        </div>
+
+        <!-- Nombre -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Nombre *</label>
+          <input
+            type="text"
+            formControlName="firstName"
+            placeholder="Ingrese el nombre"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('firstName')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('firstName', 'required')) { El nombre es requerido }
+              @if (hasFieldError('firstName', 'minlength')) { Mínimo 2 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- Apellido -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Apellido *</label>
+          <input
+            type="text"
+            formControlName="lastName"
+            placeholder="Ingrese el apellido"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('lastName')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('lastName', 'required')) { El apellido es requerido }
+              @if (hasFieldError('lastName', 'minlength')) { Mínimo 2 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- Rol -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Rol *</label>
+          <select
+            formControlName="role"
+            (change)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          >
+            @for (role of roles; track role.value) {
+              <option [value]="role.value">{{ role.label }}</option>
+            }
+          </select>
+          @if (isFieldInvalid('role')) {
+            <div class="text-red-500 text-xs mt-1">El rol es requerido</div>
+          }
+        </div>
+
+        <!-- Contraseña - Solo en modo creación o si se quiere cambiar -->
+        @if (!isEditMode() || showPasswordFields()) {
+          <div class="mb-3">
+            <label class="mb-2 block text-xs font-semibold">
+              {{ isEditMode() ? 'Nueva Contraseña' : 'Contraseña' }}
+              {{ isEditMode() ? '(opcional)' : '*' }}
+            </label>
+            <input
+              type="password"
+              formControlName="password"
+              placeholder="Mínimo 6 caracteres"
+              (input)="clearMessages()"
+              class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+            />
+            @if (isFieldInvalid('password')) {
+              <div class="text-red-500 text-xs mt-1">
+                @if (hasFieldError('password', 'required')) { La contraseña es requerida }
+                @if (hasFieldError('password', 'minlength')) { Mínimo 6 caracteres }
+              </div>
+            }
+          </div>
+
+          <div class="mb-3">
+            <label class="mb-2 block text-xs font-semibold">
+              {{ isEditMode() ? 'Confirmar Nueva Contraseña' : 'Confirmar Contraseña' }}
+              {{ isEditMode() ? '(opcional)' : '*' }}
+            </label>
+            <input
+              type="password"
+              formControlName="confirmPassword"
+              placeholder="Confirme la contraseña"
+              (input)="clearMessages()"
+              class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+            />
+            @if (isFieldInvalid('confirmPassword')) {
+              <div class="text-red-500 text-xs mt-1">
+                @if (hasFieldError('confirmPassword', 'required')) { Confirme la contraseña }
+              </div>
+            }
+            @if (passwordMismatch()) {
+              <div class="text-red-500 text-xs mt-1">Las contraseñas no coinciden</div>
+            }
+          </div>
+        }
+
+        <!-- Botón para cambiar contraseña en modo edición -->
+        @if (isEditMode() && !showPasswordFields()) {
+          <div class="mb-3">
+            <button
+              type="button"
+              (click)="togglePasswordFields()"
+              class="text-purple-600 hover:text-purple-800 text-sm underline"
+            >
+              Cambiar contraseña
+            </button>
+          </div>
+        }
+
+        <!-- Botones -->
+        <div class="mb-3 flex gap-2">
+          <button
+            [disabled]="isLoading() || !isFormValid()"
+            type="submit"
+            class="flex-1 text-center text-white bg-purple-700 hover:bg-purple-900 disabled:bg-gray-400 px-2 py-1.5 rounded-md transition-colors"
+          >
+            {{ isLoading() ? (isEditMode() ? 'Actualizando...' : 'Registrando...') :
+            (isEditMode() ? 'Actualizar Usuario' : 'Registrar Usuario') }}
+          </button>
+          <button
+            type="button"
+            (click)="onCancel()"
+            [disabled]="isLoading()"
+            class="flex-1 text-center text-gray-700 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 px-2 py-1.5 rounded-md transition-colors"
+          >
+            Cancelar
+          </button>
+        </div>
+
+        <!-- Mensajes de error -->
+        @if (errorMessage()) {
+          <div class="text-red-500 text-sm bg-red-100 p-3 rounded border border-red-200">
+            {{ errorMessage() }}
+          </div>
+        }
+      </form>
+    </div>
+  </div>
+</div>

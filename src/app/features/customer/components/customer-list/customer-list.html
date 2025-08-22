@@ -1,0 +1,345 @@
+<!-- Contenedor principal con padding responsivo -->
+<div class="px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-6">
+  <!-- Header de la tabla -->
+  <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div>
+      <h2 class="text-2xl font-bold text-gray-900 sm:text-3xl">Gestión de Clientes</h2>
+      <p class="mt-2 text-sm text-gray-600">
+        Administra a tus clientes y sus dispositivos móviles aquí.
+      </p>
+    </div>
+
+    <!-- Botón crear cliente -->
+    <button
+      routerLink="/customers/create"
+      class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+      </svg>
+      Crear Cliente
+    </button>
+  </div>
+
+  <!-- Mensaje de error -->
+  @if (error()) {
+    <div class="mb-4 rounded-md bg-red-50 p-4">
+      <div class="flex">
+        <div class="flex-shrink-0">
+          <svg class="h-5 w-5 text-red-400" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <div class="ml-3">
+          <p class="text-sm font-medium text-red-800">
+            {{ error() }}
+          </p>
+        </div>
+        <div class="ml-auto pl-3">
+          <button
+            (click)="clearMessages()"
+            class="inline-flex rounded-md bg-red-50 p-1.5 text-red-500 hover:bg-red-100"
+          >
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Loading state -->
+  @if (loading()) {
+    <div class="flex justify-center items-center py-12">
+      <div class="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600"></div>
+      <span class="ml-2 text-gray-600">Cargando clientes...</span>
+    </div>
+  } @else {
+    <!-- Vista móvil: Cards (visible solo en móvil) -->
+    <div class="block lg:hidden space-y-4">
+      @for (customer of customers(); track customer.id) {
+        <div class="bg-white rounded-xl border border-gray-200 shadow-sm hover:shadow-md transition-shadow duration-200">
+          <!-- Header del card -->
+          <div class="px-4 py-4 border-b border-gray-100">
+            <div class="flex items-start justify-between">
+              <div class="flex-1 min-w-0">
+                <h3 class="text-base font-semibold text-gray-900 truncate">
+                  {{ customer.firstName }} {{ customer.lastName }}
+                </h3>
+                <p class="text-sm text-gray-500 truncate mt-1">{{ customer.email }}</p>
+                <p class="text-xs text-gray-400 truncate mt-1">{{ customer.phone }}</p>
+              </div>
+
+              <!-- Teléfonos count badge -->
+              <span class="inline-flex items-center gap-1 rounded-full px-2 py-1 text-xs font-semibold ml-3 flex-shrink-0 bg-blue-50 text-blue-600">
+                <svg class="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                </svg>
+                {{ getPhonesCount(customer) }} dispositivos
+              </span>
+            </div>
+          </div>
+
+          <!-- Body del card -->
+          <div class="px-4 py-4">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-4">
+                <div class="text-sm">
+                  <span class="font-medium text-gray-500">Dirección:</span>
+                  <span class="ml-2 text-gray-900">{{ customer.address }}</span>
+                </div>
+              </div>
+
+              <!-- Acciones -->
+              <div class="flex items-center space-x-3">
+                <button
+                  (click)="onEdit(customer)"
+                  class="p-2 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors duration-200"
+                  [disabled]="isDeleting() === customer.id"
+                  aria-label="Editar cliente"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    fill="none"
+                    viewBox="0 0 24 24"
+                    stroke-width="1.5"
+                    stroke="currentColor"
+                    class="h-5 w-5"
+                  >
+                    <path
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"
+                    />
+                  </svg>
+                </button>
+
+                <button
+                  (click)="onDelete(customer.id, getCustomerFullName(customer))"
+                  class="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors duration-200"
+                  [disabled]="isDeleting() === customer.id"
+                  [class.animate-spin]="isDeleting() === customer.id"
+                  aria-label="Eliminar cliente"
+                >
+                  @if (isDeleting() === customer.id) {
+                    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24">
+                      <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle>
+                      <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" class="opacity-75"></path>
+                    </svg>
+                  } @else {
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="none"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.5"
+                      stroke="currentColor"
+                      class="h-5 w-5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                      />
+                    </svg>
+                  }
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- Vista escritorio: Tabla tradicional (visible desde lg+) -->
+    <div class="hidden lg:block">
+      <div class="overflow-hidden rounded-xl border border-gray-200 shadow-sm bg-white">
+        <!-- Contenedor con scroll horizontal para pantallas medianas -->
+        <div class="overflow-x-auto">
+          <table class="w-full border-collapse bg-white text-left text-sm text-gray-500">
+            <thead class="bg-gray-50/50 border-b border-gray-200">
+            <tr>
+              <th scope="col" class="px-6 xl:px-8 2xl:px-10 py-4 xl:py-5 font-semibold text-gray-900 text-sm xl:text-base">
+                Cliente
+              </th>
+              <th scope="col" class="px-6 xl:px-8 2xl:px-10 py-4 xl:py-5 font-semibold text-gray-900 text-sm xl:text-base">
+                Contacto
+              </th>
+              <th scope="col" class="px-6 xl:px-8 2xl:px-10 py-4 xl:py-5 font-semibold text-gray-900 text-sm xl:text-base">
+                Dispositivos
+              </th>
+              <th scope="col" class="px-6 xl:px-8 2xl:px-10 py-4 xl:py-5 font-semibold text-gray-900 text-sm xl:text-base text-center">
+                Acciones
+              </th>
+            </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-100">
+              @for (customer of customers(); track customer.id) {
+                <tr class="hover:bg-gray-50/50 transition-colors duration-200">
+                  <!-- Nombre + Email -->
+                  <td class="px-6 xl:px-8 2xl:px-10 py-4 xl:py-6 font-normal text-gray-900">
+                    <div class="flex items-center gap-4">
+                      <!-- Avatar placeholder -->
+                      <div class="h-10 w-10 xl:h-12 xl:w-12 rounded-full bg-gradient-to-br from-blue-500 to-purple-600 flex items-center justify-center flex-shrink-0">
+                        <span class="text-white font-semibold text-sm xl:text-base">
+                          {{ (customer.firstName.charAt(0) + customer.lastName.charAt(0)).toUpperCase() }}
+                        </span>
+                      </div>
+
+                      <div class="min-w-0 flex-1">
+                        <div class="font-medium text-gray-900 text-sm xl:text-base">
+                          {{ customer.firstName }} {{ customer.lastName }}
+                        </div>
+                        <div class="text-gray-500 text-xs xl:text-sm truncate">
+                          {{ customer.email }}
+                        </div>
+                        <div class="text-gray-400 text-xs truncate">
+                          {{ customer.address }}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+
+                  <!-- Contacto -->
+                  <td class="px-6 xl:px-8 2xl:px-10 py-4 xl:py-6">
+                    <div class="text-sm xl:text-base text-gray-900">
+                      {{ customer.phone }}
+                    </div>
+                  </td>
+
+                  <!-- Dispositivos -->
+                  <td class="px-6 xl:px-8 2xl:px-10 py-4 xl:py-6">
+                    <div class="inline-flex items-center rounded-md bg-blue-50 px-2 py-1 text-xs xl:text-sm font-medium text-blue-700 ring-1 ring-inset ring-blue-600/20">
+                      <svg class="h-3 w-3 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                      </svg>
+                      {{ getPhonesCount(customer) }} dispositivos
+                    </div>
+                  </td>
+
+                  <!-- Acciones -->
+                  <td class="px-6 xl:px-8 2xl:px-10 py-4 xl:py-6">
+                    <div class="flex justify-end items-center gap-2 xl:gap-3">
+
+                      <!-- Ver detalles -->
+                      <button
+                        (click)="onView(customer)"
+                        class="p-2 text-gray-400 hover:text-green-600 hover:bg-green-50 rounded-lg transition-colors duration-200 cursor-pointer"
+                        aria-label="Ver detalles del cliente"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke-width="1.5"
+                          stroke="currentColor"
+                          class="h-5 w-5"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M2.036 12.322a1.012 1.012 0 010-.639C3.423 7.51 7.36 4.5 12 4.5c4.639 0 8.573 3.007 9.963 7.178.07.207.07.431 0 .639C20.577 16.49 16.64 19.5 12 19.5c-4.639 0-8.573-3.007-9.963-7.178z"
+                          />
+                          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                        </svg>
+                      </button>
+
+                      <!-- Editar -->
+                      <button
+                        (click)="onEdit(customer)"
+                        class="p-2 xl:p-2.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-all duration-200 hover:scale-110"
+                        [disabled]="isDeleting() === customer.id"
+                        title="Editar cliente"
+                      >
+                        <svg
+                          xmlns="http://www.w3.org/2000/svg"
+                          fill="none"
+                          viewBox="0 0 24 24"
+                          stroke-width="1.5"
+                          stroke="currentColor"
+                          class="h-5 w-5 xl:h-6 xl:w-6"
+                        >
+                          <path
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487zm0 0L19.5 7.125"
+                          />
+                        </svg>
+                      </button>
+
+                      <!-- Eliminar -->
+                      <button
+                        (click)="onDelete(customer.id, getCustomerFullName(customer))"
+                        class="p-2 xl:p-2.5 text-gray-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-all duration-200 hover:scale-110"
+                        [disabled]="isDeleting() === customer.id"
+                        [class.animate-spin]="isDeleting() === customer.id"
+                        title="Eliminar cliente"
+                      >
+                        @if (isDeleting() === customer.id) {
+                          <svg class="h-5 w-5 xl:h-6 xl:w-6" fill="none" viewBox="0 0 24 24">
+                            <circle cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" class="opacity-25"></circle>
+                            <path fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z" class="opacity-75"></path>
+                          </svg>
+                        } @else {
+                          <svg
+                            xmlns="http://www.w3.org/2000/svg"
+                            fill="none"
+                            viewBox="0 0 24 24"
+                            stroke-width="1.5"
+                            stroke="currentColor"
+                            class="h-5 w-5 xl:h-6 xl:w-6"
+                          >
+                            <path
+                              stroke-linecap="round"
+                              stroke-linejoin="round"
+                              d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"
+                            />
+                          </svg>
+                        }
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Estado vacío -->
+    @if (customers().length === 0) {
+      <div class="text-center py-12">
+        <svg
+          class="mx-auto h-12 w-12 text-gray-400"
+          fill="none"
+          viewBox="0 0 24 24"
+          stroke="currentColor"
+          aria-hidden="true"
+        >
+          <path
+            vector-effect="non-scaling-stroke"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"
+          />
+        </svg>
+        <h3 class="mt-2 text-sm font-semibold text-gray-900">No hay clientes registrados</h3>
+        <p class="mt-1 text-sm text-gray-500">Comienza agregando tu primer cliente al sistema.</p>
+        <div class="mt-6">
+          <button
+            routerLink="/customer/create-customer"
+            class="inline-flex items-center px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-sm font-medium rounded-lg shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-all duration-200"
+          >
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            </svg>
+            Crear Cliente
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

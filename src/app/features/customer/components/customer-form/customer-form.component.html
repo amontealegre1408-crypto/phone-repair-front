@@ -1,0 +1,133 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white shadow-lg rounded-lg p-8 w-full">
+    <div class="w-full">
+      <h1 class="text-xl font-semibold">
+        {{ isEditMode() ? 'Editar Cliente' : 'Agregar Cliente' }}
+      </h1>
+      <small class="text-gray-400">
+        {{ isEditMode()
+        ? 'Modifique los datos del cliente'
+        : 'Complete los datos del nuevo cliente' }}
+      </small>
+
+      <form [formGroup]="customerForm" (ngSubmit)="onSubmit()" class="mt-4">
+        <!-- Nombre -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Nombre <span class="text-red-500">*</span></label>
+          <input
+            type="text"
+            formControlName="firstName"
+            placeholder="Ingrese el nombre"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('firstName')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('firstName', 'required')) { El nombre es requerido }
+              @if (hasFieldError('firstName', 'minlength')) { Mínimo 2 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- Apellido -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Apellido <span class="text-red-500">*</span></label>
+          <input
+            type="text"
+            formControlName="lastName"
+            placeholder="Ingrese el apellido"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('lastName')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('lastName', 'required')) { El apellido es requerido }
+              @if (hasFieldError('lastName', 'minlength')) { Mínimo 2 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- Email -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Email <span class="text-red-500">*</span></label>
+          <input
+            type="email"
+            formControlName="email"
+            placeholder="Ingrese el email"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('email')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('email', 'required')) { El email es requerido }
+              @if (hasFieldError('email', 'email')) { Email inválido }
+            </div>
+          }
+        </div>
+
+        <!-- Teléfono -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Teléfono <span class="text-red-500">*</span></label>
+          <input
+            type="tel"
+            formControlName="phone"
+            placeholder="+57 300 123 4567"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('phone')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('phone', 'required')) { El teléfono es requerido }
+              @if (hasFieldError('phone', 'pattern')) { Formato de teléfono inválido }
+            </div>
+          }
+        </div>
+
+        <!-- Dirección -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Dirección <span class="text-red-500">*</span></label>
+          <textarea
+            formControlName="address"
+            placeholder="Ingrese la dirección completa"
+            (input)="clearMessages()"
+            rows="3"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500 resize-none"
+          ></textarea>
+          @if (isFieldInvalid('address')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('address', 'required')) { La dirección es requerida }
+              @if (hasFieldError('address', 'minlength')) { Mínimo 10 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- Botones -->
+        <div class="mb-3 flex gap-2">
+          <button
+            [disabled]="isLoading() || !customerForm.valid"
+            type="submit"
+            class="flex-1 text-center text-white bg-purple-700 hover:bg-purple-900 disabled:bg-gray-400 px-2 py-1.5 rounded-md transition-colors"
+          >
+            {{ isLoading() ? (isEditMode() ? 'Actualizando...' : 'Creando...') :
+            (isEditMode() ? 'Actualizar Cliente' : 'Crear Cliente') }}
+          </button>
+          <button
+            type="button"
+            (click)="onCancel()"
+            [disabled]="isLoading()"
+            class="flex-1 text-center text-gray-700 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 px-2 py-1.5 rounded-md transition-colors"
+          >
+            Cancelar
+          </button>
+        </div>
+
+        <!-- Mensajes de error -->
+        @if (errorMessage()) {
+          <div class="text-red-500 text-sm bg-red-100 p-3 rounded border border-red-200">
+            {{ errorMessage() }}
+          </div>
+        }
+      </form>
+    </div>
+  </div>
+</div>

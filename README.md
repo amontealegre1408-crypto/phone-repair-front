@@ -1,59 +1,169 @@
-# PhoneRepairFront
+# 📱 Phone Repair Front
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.1.5.
+<p align="center">
+  <img src="https://img.shields.io/badge/Angular-DD0031?style=for-the-badge&logo=angular&logoColor=white" alt="Angular" />
+  <img src="https://img.shields.io/badge/TypeScript-007ACC?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white" alt="Tailwind CSS" />
+</p>
 
-## Development server
+---
 
-To start a local development server, run:
+## 🚀 Descripción
+
+Frontend desarrollado con **Angular 20.1.5** y **Tailwind CSS** para la gestión de reparaciones de teléfonos. Interfaz moderna y responsiva que consume la API de clientes y teléfonos.
+
+### ✨ Características
+
+- 📱 **Responsive** con Tailwind CSS
+- 🔄 **Reactive Forms** para formularios
+- 🔍 **Búsqueda y filtros** de clientes/teléfonos
+- 📊 **Paginación** de resultados
+- 🔒 **Guards** de autenticación
+- 🛡️ **Interceptors** HTTP
+
+---
+
+## 📦 Instalación
+
+### Prerrequisitos
+- Node.js >= 18.x
+- Angular CLI >= 20.x
 
 ```bash
+# Instalar Angular CLI
+npm install -g @angular/cli
+
+# Clonar e instalar
+git clone <https://github.com/amontealegre1408-crypto/phone-repair-front.git>
+cd phone-repair-front
+npm install
+```
+
+---
+
+## ▶️ Desarrollo
+
+```bash
+# Servidor de desarrollo
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+🌐 **Aplicación**: http://localhost:4200
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Comandos útiles
 
 ```bash
-ng generate component component-name
+# Generar componente
+ng generate component features/customer
+
+# Generar servicio
+ng generate service core/services/customer
+
+# Generar guard
+ng generate guard core/guards/auth
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+---
+
+## 🏗️ Build
 
 ```bash
-ng generate --help
-```
-
-## Building
-
-To build the project run:
-
-```bash
+# Desarrollo
 ng build
+
+# Producción
+ng build --configuration production
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+---
 
-## Running unit tests
-
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
+## 🧪 Testing
 
 ```bash
+# Tests unitarios
 ng test
-```
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
+# Tests E2E
 ng e2e
+
+# Cobertura
+ng test --code-coverage
 ```
 
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
+---
 
-## Additional Resources
+## 📁 Estructura del Proyecto
 
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+```
+src/
+├── app/
+│   ├── core/                    # Servicios principales
+│   │   ├── guards/             # Guards de autenticación
+│   │   ├── interceptors/       # Interceptors HTTP
+│   │   └── services/           # Servicios HTTP
+│   ├── features/               # Módulos de funcionalidad
+│   │   ├── auth/              # Autenticación
+│   │   ├── customer/          # Gestión clientes
+│   │   ├── repair/            # Reparaciones
+│   │   └── user/              # Usuarios
+│   ├── layout/                # Componentes de layout
+│   │   ├── footer/
+│   │   └── user/
+│   └── shared/                # Componentes compartidos
+│       ├── components/
+│       ├── directives/
+│       ├── interfaces/
+│       └── pipes/
+├── environments/              # Configuración entornos
+└── styles.css               # Estilos globales con Tailwind
+```
+
+---
+
+## ⚙️ Configuración
+
+### Environment
+
+```typescript
+// src/environments/environment.ts
+export const environment = {
+  production: false,
+  apiUrl: 'http://localhost:3000/api'
+};
+```
+
+### Tailwind CSS
+
+El proyecto usa Tailwind CSS para los estilos:
+
+```css
+/* styles.css */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+```
+
+---
+
+## 🛠️ Tecnologías
+
+- **Angular 20.1.5** - Framework principal
+- **TypeScript** - Lenguaje de programación
+- **Tailwind CSS** - Framework CSS
+- **RxJS** - Programación reactiva
+- **Angular Router** - Navegación
+- **HTTP Client** - Peticiones API
+
+---
+
+## 📚 Recursos
+
+- [Angular Docs](https://angular.io/docs)
+- [Angular CLI](https://angular.io/cli)
+- [Tailwind CSS](https://tailwindcss.com/)
+
+---
+
+<p align="center">
+  Hecho con ❤️ usando Angular y Tailwind CSS
+</p>

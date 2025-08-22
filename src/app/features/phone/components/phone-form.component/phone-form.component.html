@@ -1,0 +1,151 @@
+<div class="max-w-2xl mx-auto">
+  <div class="bg-white shadow-lg rounded-lg p-8 w-full">
+    <div class="w-full">
+      <h1 class="text-xl font-semibold">
+        {{ isEditMode() ? 'Editar Teléfono' : 'Registrar Teléfono' }}
+      </h1>
+      <small class="text-gray-400">
+        {{ isEditMode()
+        ? 'Modifique los datos del teléfono'
+        : 'Complete los datos del nuevo teléfono' }}
+      </small>
+
+      <form [formGroup]="phoneForm" (ngSubmit)="onSubmit()" class="mt-4">
+
+        <!-- Cliente -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Cliente <span class="text-red-500">*</span></label>
+          <select
+            formControlName="customerId"
+            (change)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          >
+            <option value="">Seleccione un cliente</option>
+            @for (customer of customers(); track customer.id) {
+              <option [value]="customer.id">
+                {{ getCustomerDisplayName(customer) }}
+              </option>
+            }
+          </select>
+          @if (isFieldInvalid('customerId')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('customerId', 'required')) { Debe seleccionar un cliente }
+            </div>
+          }
+        </div>
+
+        <!-- Marca -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Marca <span class="text-red-500">*</span></label>
+          <input
+            type="text"
+            formControlName="brand"
+            placeholder="Ej: Apple, Samsung, Xiaomi"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('brand')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('brand', 'required')) { La marca es requerida }
+              @if (hasFieldError('brand', 'minlength')) { Mínimo 2 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- Modelo -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Modelo <span class="text-red-500">*</span></label>
+          <input
+            type="text"
+            formControlName="model"
+            placeholder="Ej: iPhone 13, Galaxy S21, Redmi Note 10"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('model')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('model', 'required')) { El modelo es requerido }
+              @if (hasFieldError('model', 'minlength')) { Mínimo 2 caracteres }
+            </div>
+          }
+        </div>
+
+        <!-- IMEI -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">IMEI <span class="text-red-500">*</span></label>
+          <input
+            type="text"
+            formControlName="imei"
+            placeholder="15 dígitos únicos del dispositivo"
+            (input)="clearMessages()"
+            maxlength="15"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('imei')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('imei', 'required')) { El IMEI es requerido }
+              @if (hasFieldError('imei', 'pattern')) { El IMEI debe tener exactamente 15 dígitos }
+            </div>
+          }
+          <small class="text-gray-400 text-xs">Marque *#06# en el teléfono para ver el IMEI</small>
+        </div>
+
+        <!-- Color -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Color <span class="text-red-500">*</span></label>
+          <input
+            type="text"
+            formControlName="color"
+            placeholder="Ej: Negro, Blanco, Azul, Dorado"
+            (input)="clearMessages()"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500"
+          />
+          @if (isFieldInvalid('color')) {
+            <div class="text-red-500 text-xs mt-1">
+              @if (hasFieldError('color', 'required')) { El color es requerido }
+            </div>
+          }
+        </div>
+
+        <!-- Notas -->
+        <div class="mb-3">
+          <label class="mb-2 block text-xs font-semibold">Notas</label>
+          <textarea
+            formControlName="notes"
+            placeholder="Detalles adicionales, estado del dispositivo, problemas conocidos..."
+            (input)="clearMessages()"
+            rows="3"
+            class="block w-full rounded-md border border-gray-300 focus:border-purple-700 focus:outline-none focus:ring-1 focus:ring-purple-700 py-1 px-1.5 text-gray-500 resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Botones -->
+        <div class="mb-3 flex gap-2">
+          <button
+            [disabled]="isLoading() || !phoneForm.valid"
+            type="submit"
+            class="flex-1 text-center text-white bg-purple-700 hover:bg-purple-900 disabled:bg-gray-400 px-2 py-1.5 rounded-md transition-colors"
+          >
+            {{ isLoading() ? (isEditMode() ? 'Actualizando...' : 'Registrando...') :
+            (isEditMode() ? 'Actualizar Teléfono' : 'Registrar Teléfono') }}
+          </button>
+          <button
+            type="button"
+            (click)="onCancel()"
+            [disabled]="isLoading()"
+            class="flex-1 text-center text-gray-700 bg-gray-200 hover:bg-gray-300 disabled:bg-gray-100 px-2 py-1.5 rounded-md transition-colors"
+          >
+            Cancelar
+          </button>
+        </div>
+
+        <!-- Mensajes de error -->
+        @if (errorMessage()) {
+          <div class="text-red-500 text-sm bg-red-100 p-3 rounded border border-red-200">
+            {{ errorMessage() }}
+          </div>
+        }
+      </form>
+    </div>
+  </div>
+</div>
